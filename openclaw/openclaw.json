@@ -1,0 +1,107 @@
+{
+  "agent": {
+    "model": "anthropic/claude-opus-4-5"
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "./workspace",
+      "subagents": {
+        "maxSpawnDepth": 2,
+        "maxChildrenPerAgent": 5,
+        "maxConcurrent": 8,
+        "runTimeoutSeconds": 120
+      }
+    },
+    "list": [
+      {
+        "id": "council-governor",
+        "name": "人生议会 · 议长",
+        "workspace": "./workspace",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 2,
+          "maxChildrenPerAgent": 5,
+          "runTimeoutSeconds": 180
+        }
+      },
+      {
+        "id": "council-reality-mirror",
+        "name": "现实副本机",
+        "workspace": "./workspace/agents/council-reality-mirror",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-commitment-officer",
+        "name": "承诺官",
+        "workspace": "./workspace/agents/council-commitment-officer",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-future-proxy",
+        "name": "未来代理人",
+        "workspace": "./workspace/agents/council-future-proxy",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-envoy-pitch",
+        "name": "路演战情室",
+        "workspace": "./workspace/agents/council-envoy-pitch",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-envoy-career",
+        "name": "谈判特使",
+        "workspace": "./workspace/agents/council-envoy-career",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-envoy-study",
+        "name": "学期重建官",
+        "workspace": "./workspace/agents/council-envoy-study",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-envoy-relationship",
+        "name": "关系修复特使",
+        "workspace": "./workspace/agents/council-envoy-relationship",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      },
+      {
+        "id": "council-envoy-general",
+        "name": "战略特使",
+        "workspace": "./workspace/agents/council-envoy-general",
+        "model": "anthropic/claude-opus-4-5",
+        "subagents": {
+          "maxSpawnDepth": 1
+        }
+      }
+    ]
+  },
+  "gateway": {
+    "port": 18789,
+    "auth": {
+      "mode": "token"
+    }
+  }
+}
