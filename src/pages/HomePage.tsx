@@ -4,7 +4,7 @@ import { useCasesWithMemos } from "../lib/hooks";
 import type { CaseWithMemo } from "../lib/hooks";
 import { useLang, LangToggle } from "../lib/LanguageContext";
 import { useLayout, LayoutToggle } from "../lib/LayoutContext";
-import type { CaseType } from "../lib/types";
+import type { CaseType, CommitmentFormItem } from "../lib/types";
 import { FloatingSeatBadges } from "../components/FloatingSeatBadges";
 
 interface HomePageProps {
@@ -50,6 +50,207 @@ const SEAT_DATA = (t: ReturnType<typeof useLang>["t"], lang: string) => [
     glowColor: "rgba(58,90,150,0.12)",
   },
 ];
+
+type QuickDraftPanelType = "evidence" | "commitment" | null;
+
+const EMPTY_COMMITMENT_DRAFT: CommitmentFormItem = {
+  target_person: "",
+  content: "",
+  deadline: "",
+  risk_level: "medium",
+};
+
+function useQuickIntakeDrafts() {
+  const [activePanel, setActivePanel] = useState<QuickDraftPanelType>(null);
+  const [evidenceInput, setEvidenceInput] = useState("");
+  const [evidenceDrafts, setEvidenceDrafts] = useState<string[]>([]);
+  const [commitmentInput, setCommitmentInput] = useState<CommitmentFormItem>(EMPTY_COMMITMENT_DRAFT);
+  const [commitmentDrafts, setCommitmentDrafts] = useState<CommitmentFormItem[]>([]);
+
+  const togglePanel = (panel: Exclude<QuickDraftPanelType, null>) => {
+    setActivePanel((current) => (current === panel ? null : panel));
+  };
+
+  const saveEvidenceDraft = () => {
+    const trimmed = evidenceInput.trim();
+    if (!trimmed) return;
+    setEvidenceDrafts((prev) => [trimmed, ...prev]);
+    setEvidenceInput("");
+  };
+
+  const updateCommitmentField = <K extends keyof CommitmentFormItem>(key: K, value: CommitmentFormItem[K]) => {
+    setCommitmentInput((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const saveCommitmentDraft = () => {
+    if (!commitmentInput.target_person.trim() && !commitmentInput.content.trim()) return;
+    setCommitmentDrafts((prev) => [{ ...commitmentInput }, ...prev]);
+    setCommitmentInput(EMPTY_COMMITMENT_DRAFT);
+  };
+
+  return {
+    activePanel,
+    evidenceInput,
+    evidenceDrafts,
+    commitmentInput,
+    commitmentDrafts,
+    setEvidenceInput,
+    togglePanel,
+    setActivePanel,
+    updateCommitmentField,
+    saveEvidenceDraft,
+    saveCommitmentDraft,
+  };
+}
+
+function QuickIntakeDraftPanel({
+  lang,
+  activePanel,
+  evidenceInput,
+  evidenceDrafts,
+  commitmentInput,
+  commitmentDrafts,
+  setEvidenceInput,
+  setActivePanel,
+  updateCommitmentField,
+  saveEvidenceDraft,
+  saveCommitmentDraft,
+}: ReturnType<typeof useQuickIntakeDrafts> & { lang: string }) {
+  if (!activePanel) return null;
+
+  const isZh = lang === "zh";
+
+  return (
+    <div
+      className="mt-3 rounded-2xl border"
+      style={{
+        background: "rgba(255,252,249,0.96)",
+        borderColor: activePanel === "evidence" ? "#E8D0D8" : "#F0D8A8",
+        boxShadow: "0 8px 24px rgba(78,51,64,0.08), inset 0 1px 0 rgba(255,255,255,0.65)",
+        padding: "14px 14px 12px",
+      }}
+    >
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-[0.16em]" style={{ color: "#C9A0B0" }}>
+            {activePanel === "evidence"
+              ? (isZh ? "证据草稿" : "Evidence draft")
+              : (isZh ? "承诺草稿" : "Commitment draft")}
+          </p>
+          <p className="text-xs mt-1" style={{ color: "#8E6B79" }}>
+            {isZh ? "临时前端草稿，仅用于交互演示，当前不会写入后端。" : "Temporary frontend-only draft for interaction preview. Nothing is saved to the backend yet."}
+          </p>
+        </div>
+        <button
+          onClick={() => setActivePanel(null)}
+          className="text-[11px] font-medium px-2 py-1 rounded-lg transition-colors"
+          style={{ color: "#8E6B79", background: "#FFF7FA", border: "1px solid #F0DDE4" }}
+        >
+          {isZh ? "关闭" : "Close"}
+        </button>
+      </div>
+
+      {activePanel === "evidence" ? (
+        <div className="space-y-3">
+          <textarea
+            value={evidenceInput}
+            onChange={(e) => setEvidenceInput(e.target.value)}
+            rows={4}
+            placeholder={isZh ? "例如：导师今天确认可以延期一周；候选客户愿意试用两周……" : "Example: My advisor confirmed a one-week extension; a customer agreed to a two-week trial..."}
+            className="w-full rounded-xl border px-3 py-2.5 text-sm resize-none focus:outline-none"
+            style={{ background: "white", borderColor: "#F0DDE4", color: "#4E3340" }}
+          />
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-[11px]" style={{ color: "#C9A0B0" }}>
+              {isZh ? `已暂存 ${evidenceDrafts.length} 条证据草稿` : `${evidenceDrafts.length} evidence draft${evidenceDrafts.length === 1 ? "" : "s"} saved locally`}
+            </span>
+            <button
+              onClick={saveEvidenceDraft}
+              className="rounded-xl px-3 py-2 text-xs font-semibold transition-all"
+              style={{ background: "#4E3340", color: "#FFF7FA", border: "none" }}
+            >
+              {isZh ? "暂存证据草稿" : "Save evidence draft"}
+            </button>
+          </div>
+          {evidenceDrafts.length > 0 && (
+            <div className="space-y-2">
+              {evidenceDrafts.slice(0, 2).map((item, index) => (
+                <div
+                  key={`${item.slice(0, 12)}-${index}`}
+                  className="rounded-xl border px-3 py-2 text-xs leading-relaxed"
+                  style={{ background: "#FFF7FA", borderColor: "#F0DDE4", color: "#8E6B79" }}
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={commitmentInput.target_person}
+              onChange={(e) => updateCommitmentField("target_person", e.target.value)}
+              placeholder={isZh ? "承诺对象 / 对谁" : "Commitment to"}
+              className="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none"
+              style={{ background: "white", borderColor: "#F0DDE4", color: "#4E3340" }}
+            />
+            <input
+              type="date"
+              value={commitmentInput.deadline}
+              onChange={(e) => updateCommitmentField("deadline", e.target.value)}
+              className="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none"
+              style={{ background: "white", borderColor: "#F0DDE4", color: "#4E3340" }}
+            />
+          </div>
+          <textarea
+            value={commitmentInput.content}
+            onChange={(e) => updateCommitmentField("content", e.target.value)}
+            rows={3}
+            placeholder={isZh ? "例如：周五前给导师交初稿；下周一前完成同学的数据分析部分……" : "Example: Deliver the first draft to my advisor by Friday; finish a teammate's analysis by Monday..."}
+            className="w-full rounded-xl border px-3 py-2.5 text-sm resize-none focus:outline-none"
+            style={{ background: "white", borderColor: "#F0DDE4", color: "#4E3340" }}
+          />
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-[11px]" style={{ color: "#C9A0B0" }}>
+              {isZh ? `已暂存 ${commitmentDrafts.length} 条承诺草稿` : `${commitmentDrafts.length} commitment draft${commitmentDrafts.length === 1 ? "" : "s"} saved locally`}
+            </span>
+            <button
+              onClick={saveCommitmentDraft}
+              className="rounded-xl px-3 py-2 text-xs font-semibold transition-all"
+              style={{ background: "#9A6B2E", color: "#FFF8EE", border: "none" }}
+            >
+              {isZh ? "暂存承诺草稿" : "Save commitment draft"}
+            </button>
+          </div>
+          {commitmentDrafts.length > 0 && (
+            <div className="space-y-2">
+              {commitmentDrafts.slice(0, 2).map((item, index) => (
+                <div
+                  key={`${item.target_person}-${item.deadline}-${index}`}
+                  className="rounded-xl border px-3 py-2 text-xs"
+                  style={{ background: "#FFF8EE", borderColor: "#F6D9AA", color: "#8E6B79" }}
+                >
+                  <div className="font-semibold" style={{ color: "#9A6B2E" }}>
+                    {item.target_person || (isZh ? "未填写对象" : "Untitled commitment")}
+                  </div>
+                  <div className="mt-1 leading-relaxed">{item.content || (isZh ? "未填写内容" : "No content yet")}</div>
+                  {item.deadline && (
+                    <div className="mt-1" style={{ color: "#C9A878" }}>
+                      {isZh ? `截止：${item.deadline}` : `Due: ${item.deadline}`}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function RichCaseCard({ c, onClick, t, lang }: {
   c: CaseWithMemo;
@@ -342,6 +543,7 @@ function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<"intake" | "archive">("intake");
   const [quickText, setQuickText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const quickDrafts = useQuickIntakeDrafts();
 
   const placeholders = [t.home_quickPlaceholder1, t.home_quickPlaceholder2];
   const [placeholderIdx] = useState(() => Math.floor(Math.random() * placeholders.length));
@@ -473,6 +675,7 @@ function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
 
                   {/* Secondary: paper-edge note */}
                   <button
+                    onClick={() => quickDrafts.togglePanel("evidence")}
                     className="flex items-center gap-1.5 transition-all duration-150 hover:opacity-80"
                     style={{
                       background: "rgba(255,249,250,0.72)",
@@ -493,6 +696,7 @@ function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
 
                   {/* Tertiary: inline text label */}
                   <button
+                    onClick={() => quickDrafts.togglePanel("commitment")}
                     className="flex items-center gap-1 transition-all duration-150 rounded-md"
                     style={{
                       background: "transparent",
@@ -515,6 +719,8 @@ function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
                     {lang === "zh" ? "登记承诺" : "Commit"}
                   </button>
                 </div>
+
+                <QuickIntakeDraftPanel lang={lang} {...quickDrafts} />
 
                 <p className="text-[10px] mt-2" style={{ color: "#C9A0B0" }}>{t.home_ctaHint}</p>
               </div>
@@ -1373,6 +1579,7 @@ function IrregularPaperStage({ t, lang, onNewCouncil }: {
 }) {
   const clipId = "paper-stage-clip";
   const [stageReady, setStageReady] = useState(false);
+  const quickDrafts = useQuickIntakeDrafts();
   useEffect(() => {
     const id = setTimeout(() => setStageReady(true), 300);
     return () => clearTimeout(id);
@@ -1498,6 +1705,7 @@ function IrregularPaperStage({ t, lang, onNewCouncil }: {
       </button>
 
       <button
+        onClick={() => quickDrafts.togglePanel("evidence")}
         className="absolute transition-all duration-150 hover:opacity-80"
         style={{
           bottom: "-12px",
@@ -1523,6 +1731,7 @@ function IrregularPaperStage({ t, lang, onNewCouncil }: {
       </button>
 
       <button
+        onClick={() => quickDrafts.togglePanel("commitment")}
         className="absolute transition-all duration-150 hover:opacity-80"
         style={{
           bottom: "-12px",
@@ -1546,6 +1755,10 @@ function IrregularPaperStage({ t, lang, onNewCouncil }: {
         <BookmarkPlus style={{ width: "11px", height: "11px" }} />
         {lang === "zh" ? "登记承诺" : "Log Commitment"}
       </button>
+
+      <div style={{ padding: "0 20px", marginTop: "18px" }}>
+        <QuickIntakeDraftPanel lang={lang} {...quickDrafts} />
+      </div>
     </div>
   );
 }
