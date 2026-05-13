@@ -9,6 +9,7 @@ import { FloatingSeatBadges } from "../components/FloatingSeatBadges";
 
 interface HomePageProps {
   onNewCouncil: () => void;
+  onOpenDecisionGate: () => void;
   onViewCase: (id: string) => void;
 }
 
@@ -537,7 +538,7 @@ function ArchiveTab({ cases, loading, t, lang, onViewCase }: {
   );
 }
 
-function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
+function PortraitLayout({ onNewCouncil, onOpenDecisionGate, onViewCase }: HomePageProps) {
   const { cases, loading } = useCasesWithMemos();
   const { t, lang } = useLang();
   const [activeTab, setActiveTab] = useState<"intake" | "archive">("intake");
@@ -788,6 +789,42 @@ function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
                     </div>
                   ))}
                 </div>
+                <button
+                  onClick={onOpenDecisionGate}
+                  className="w-full mt-4 transition-all duration-200 hover:opacity-92 active:scale-[0.98]"
+                  style={{
+                    borderRadius: "18px",
+                    border: "1px solid #E7A3B7",
+                    background: "#FFF7FA",
+                    padding: "18px 16px 16px",
+                    cursor: "pointer",
+                    boxShadow: "0 8px 20px rgba(78,51,64,0.08), inset 0 1px 0 rgba(255,255,255,0.75)",
+                  }}
+                >
+                  <img
+                    src="/assets/door-icon-wikimedia.svg"
+                    alt={lang === "zh" ? "Decision Gate 多方向路标图标" : "Decision Gate multi-direction signpost icon"}
+                    style={{
+                      width: "92px",
+                      height: "92px",
+                      objectFit: "contain",
+                      margin: "0 auto 10px",
+                      display: "block",
+                      opacity: 0.92,
+                    }}
+                  />
+                  <div
+                    style={{
+                      textAlign: "center",
+                      color: "#4E3340",
+                      fontWeight: 800,
+                      fontSize: "18px",
+                      letterSpacing: "0.02em",
+                    }}
+                  >
+                    Decision Gate
+                  </div>
+                </button>
                 <div className="absolute bottom-4 right-3" style={{ opacity: 0.7 }}>
                   <FloatingSeatBadges lang={lang} visible={true} />
                 </div>
@@ -936,7 +973,7 @@ function PortraitLayout({ onNewCouncil, onViewCase }: HomePageProps) {
   );
 }
 
-function LandscapeLayout({ onNewCouncil, onViewCase }: HomePageProps) {
+function LandscapeLayout({ onNewCouncil, onOpenDecisionGate, onViewCase }: HomePageProps) {
   const { cases, loading } = useCasesWithMemos();
   const { t, lang } = useLang();
   const [activeTab, setActiveTab] = useState<"intake" | "archive">("intake");
@@ -1351,6 +1388,42 @@ function LandscapeLayout({ onNewCouncil, onViewCase }: HomePageProps) {
                 </div>
               ))}
             </div>
+            <button
+              onClick={onOpenDecisionGate}
+              className="w-full mt-4 transition-all duration-200 hover:opacity-92 active:scale-[0.98]"
+              style={{
+                borderRadius: "18px",
+                border: "1px solid #E7A3B7",
+                background: "#FFF7FA",
+                padding: "18px 14px 14px",
+                cursor: "pointer",
+                boxShadow: "0 8px 20px rgba(78,51,64,0.08), inset 0 1px 0 rgba(255,255,255,0.75)",
+              }}
+            >
+              <img
+                src="/assets/door-icon-wikimedia.svg"
+                alt={lang === "zh" ? "Decision Gate 多方向路标图标" : "Decision Gate multi-direction signpost icon"}
+                style={{
+                  width: "86px",
+                  height: "86px",
+                  objectFit: "contain",
+                  margin: "0 auto 10px",
+                  display: "block",
+                  opacity: 0.92,
+                }}
+              />
+              <div
+                style={{
+                  textAlign: "center",
+                  color: "#4E3340",
+                  fontWeight: 800,
+                  fontSize: "17px",
+                  letterSpacing: "0.02em",
+                }}
+              >
+                Decision Gate
+              </div>
+            </button>
           </div>
 
           {/* Council seal — bottom-center of sidebar */}
@@ -1427,7 +1500,11 @@ function LandscapeLayout({ onNewCouncil, onViewCase }: HomePageProps) {
             }}
           />
           <div className="relative" style={{ zIndex: 1 }}>
-          <IrregularPaperStage t={t} lang={lang} onNewCouncil={onNewCouncil} />
+          <IrregularPaperStage
+            t={t}
+            lang={lang}
+            onNewCouncil={onNewCouncil}
+          />
 
           <div className="relative">
             {/* Paper fiber for workbench area */}
@@ -2601,9 +2678,9 @@ function LandscapeArchiveGrid({ cases, loading, t, lang, onViewCase }: {
   );
 }
 
-export function HomePage({ onNewCouncil, onViewCase }: HomePageProps) {
+export function HomePage({ onNewCouncil, onOpenDecisionGate, onViewCase }: HomePageProps) {
   const { layout } = useLayout();
   return layout === "landscape"
-    ? <LandscapeLayout onNewCouncil={onNewCouncil} onViewCase={onViewCase} />
-    : <PortraitLayout onNewCouncil={onNewCouncil} onViewCase={onViewCase} />;
+    ? <LandscapeLayout onNewCouncil={onNewCouncil} onOpenDecisionGate={onOpenDecisionGate} onViewCase={onViewCase} />
+    : <PortraitLayout onNewCouncil={onNewCouncil} onOpenDecisionGate={onOpenDecisionGate} onViewCase={onViewCase} />;
 }
